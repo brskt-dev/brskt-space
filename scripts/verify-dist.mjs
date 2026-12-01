@@ -18,7 +18,7 @@
 //   - placeholder / debug text: STUB, TODO, FIXME, lorem, ipsum, undefined, NaN, Invalid Date,
 //     [object Object] in visible text or attribute values (<pre>/<code> blocks are skipped)
 //   - #fragment link to an id that does not exist on the target page
-//   - tel: / WhatsApp link outside the About and Dev parceiro pages; required file missing
+//   - tel: / WhatsApp link outside the About page; required file missing
 //   - unlisted page (the résumé) without <meta name="robots" content="noindex">, or any noindex page
 //     listed in sitemap.xml
 // WARNINGS (printed, never fail): page link without trailing slash, external <a> without
@@ -41,16 +41,8 @@ const SECTIONS = [
   { dir: 'pt/', lang: 'pt-BR', counterpart: 'en' },
   { dir: 'en/', lang: 'en', counterpart: 'pt-BR' },
 ];
-// About, plus the Dev parceiro service pages (landing and its Projects entry), where the owner
-// asked for "Conversar pelo WhatsApp" CTAs.
-const PHONE_ALLOWED_PAGES = new Set([
-  'pt/sobre/index.html',
-  'en/about/index.html',
-  'pt/servicos/dev-parceiro/index.html',
-  'en/services/dev-partner/index.html',
-  'pt/projetos/dev-parceiro/index.html',
-  'en/projects/dev-parceiro/index.html',
-]);
+// Only the About page links to the phone / WhatsApp (the résumé shows the number as plain text).
+const PHONE_ALLOWED_PAGES = new Set(['pt/sobre/index.html', 'en/about/index.html']);
 // Reachable by URL only: must carry noindex and stay out of sitemap.xml (see `unlisted` in src/lib/routes.ts).
 const UNLISTED_PAGES = new Set(['pt/curriculo/index.html', 'en/resume/index.html']);
 const MARKERS = [
