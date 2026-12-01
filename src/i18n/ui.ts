@@ -22,7 +22,7 @@ export const intlLocale: Record<Lang, string> = { pt: 'pt-BR', en: 'en-US' };
 /* Route segments                                                             */
 /* -------------------------------------------------------------------------- */
 
-export type PageKey = 'home' | 'about' | 'projects' | 'articles' | 'devPartner';
+export type PageKey = 'home' | 'about' | 'projects' | 'articles' | 'devPartner' | 'resume';
 export type PublicationType = 'product' | 'article' | 'experiment' | 'service';
 /** Listing section a publication type belongs to. */
 export type SectionKey = 'projects' | 'articles';
@@ -34,6 +34,8 @@ export const segments: Record<PageKey, Record<Lang, string>> = {
   articles: { pt: 'artigos', en: 'articles' },
   /** Landing of the "Dev parceiro" service (copy in src/content/pages/dev-partner/). */
   devPartner: { pt: 'servicos/dev-parceiro', en: 'services/dev-partner' },
+  /** Unlisted résumé (ResumeView): no nav link, not in the sitemap, noindex. */
+  resume: { pt: 'curriculo', en: 'resume' },
 };
 
 export const sectionForType = (type: PublicationType): SectionKey =>
@@ -217,6 +219,28 @@ const strings = {
   'service.faqKicker': { pt: '// perguntas frequentes', en: '// frequently asked' },
   'service.howLink': { pt: 'Ver como funciona', en: 'See how it works' },
   'service.homeCta': { pt: 'Conhecer o Dev parceiro', en: 'Explore Dev partner' },
+
+  'resume.title': { pt: 'Currículo', en: 'Résumé' },
+  'resume.description': {
+    pt: 'Currículo de Bruno Anhezini, desenvolvedor full stack .NET.',
+    en: 'Résumé of Bruno Anhezini, full-stack .NET developer.',
+  },
+  'resume.unlisted': {
+    pt: 'Página não listada: fica fora do menu, do sitemap e dos buscadores.',
+    en: 'Unlisted page: not in the menu, the sitemap or search engines.',
+  },
+  'resume.export': {
+    pt: 'Pra exportar: Imprimir (Ctrl+P ou ⌘P), “Salvar como PDF”, papel A4, sem cabeçalhos e rodapés.',
+    en: 'To export: Print (Ctrl+P or ⌘P), “Save as PDF”, A4 paper, no headers and footers.',
+  },
+  'resume.summary': { pt: 'Resumo', en: 'Summary' },
+  'resume.experience': { pt: 'Experiência profissional', en: 'Professional experience' },
+  'resume.projects': { pt: 'Projetos', en: 'Projects' },
+  'resume.skills': { pt: 'Competências técnicas', en: 'Technical skills' },
+  'resume.education': { pt: 'Formação acadêmica', en: 'Education' },
+  'resume.languages': { pt: 'Idiomas', en: 'Languages' },
+  'resume.tech': { pt: 'Tecnologias', en: 'Technologies' },
+  'resume.present': { pt: 'Atual', en: 'Present' },
 
   'notfound.title': { pt: 'Perdido no espaço', en: 'Lost in space' },
   'notfound.text': {

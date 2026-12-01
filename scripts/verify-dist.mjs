@@ -19,6 +19,8 @@
 //     [object Object] in visible text or attribute values (<pre>/<code> blocks are skipped)
 //   - #fragment link to an id that does not exist on the target page
 //   - tel: / WhatsApp link outside the About and Dev parceiro pages; required file missing
+//   - unlisted page (the résumé) without <meta name="robots" content="noindex">, or any noindex page
+//     listed in sitemap.xml
 // WARNINGS (printed, never fail): page link without trailing slash, external <a> without
 //   rel="noopener", duplicate ids, missing x-default alternate, external link failures (--external).
 
@@ -49,6 +51,8 @@ const PHONE_ALLOWED_PAGES = new Set([
   'pt/projetos/dev-parceiro/index.html',
   'en/projects/dev-parceiro/index.html',
 ]);
+// Reachable by URL only: must carry noindex and stay out of sitemap.xml (see `unlisted` in src/lib/routes.ts).
+const UNLISTED_PAGES = new Set(['pt/curriculo/index.html', 'en/resume/index.html']);
 const MARKERS = [
   [/\bSTUB\b/, 'STUB'],
   [/\bTODO\b/, 'TODO'],
@@ -74,6 +78,7 @@ const CATEGORY_TITLES = {
   hreflang: 'Language alternates (hreflang / language switch)',
   marker: 'Placeholder or debug text in the output',
   phone: 'Phone / WhatsApp outside the allowed pages',
+  unlisted: 'Unlisted pages (noindex, sitemap)',
   url: 'Suspicious URLs',
   ids: 'Duplicate ids',
   external: 'External links (--external)',
@@ -340,6 +345,7 @@ function parsePage(rel, html) {
     title: null,
     h1: 0,
     description: null,
+    noindex: false,
     canonicals: [],
     alternates: [],
     switchers: [],
@@ -370,6 +376,7 @@ function parsePage(rel, html) {
     if (tag === 'meta') {
       const key = (attrs.get('property') ?? attrs.get('name') ?? '').toLowerCase();
       if ((attrs.get('name') ?? '').toLowerCase() === 'description' && page.description === null) page.description = attrs.get('content') ?? '';
+      if ((attrs.get('name') ?? '').toLowerCase() === 'robots' && /\bnoindex\b/i.test(attrs.get('content') ?? '')) page.noindex = true;
       if (META_URL_KEYS.has(key) && attrs.has('content')) page.refs.push({ tag, attr: `content (${key})`, value: attrs.get('content'), attrs });
       if ((attrs.get('http-equiv') ?? '').toLowerCase() === 'refresh') {
         const target = /url\s*=\s*['"]?([^'"]+)/i.exec(attrs.get('content') ?? '');
@@ -509,6 +516,12 @@ for (const page of pages) {
   checkHead(page);
 }
 checkLanguagePairs(pages);
+for (const rel of UNLISTED_PAGES) {
+  const page = pages.find((p) => p.rel === rel);
+  if (!page) error('required', rel, 'unlisted page missing from dist');
+  else if (!page.noindex) error('unlisted', rel, 'unlisted page without <meta name="robots" content="noindex">');
+}
+const sitemapLocs = new Set();
 
 for (const rel of [...files].filter((f) => /\.(css|xml|txt)$/i.test(f)).sort()) {
   stats.otherFiles++;
@@ -523,6 +536,7 @@ for (const rel of [...files].filter((f) => /\.(css|xml|txt)$/i.test(f)).sort()) 
     ? [...content.matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/gi)].map((m) => ({ tag: 'sitemap', attr: 'loc', value: decodeEntities(m[1]) }))
     : [...content.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => ({ tag: 'robots', attr: 'sitemap', value: m[1] }));
   for (const ref of listed) {
+    if (ref.tag === 'sitemap') sitemapLocs.add(ref.value.trim());
     const r = resolveRef(src, ref.value);
     if (r.kind !== 'internal' || r.style !== 'absolute') {
       error('broken-link', rel, `${describe(ref)} must be an absolute URL under ${cfg.site}${cfg.base}`);
@@ -530,6 +544,10 @@ for (const rel of [...files].filter((f) => /\.(css|xml|txt)$/i.test(f)).sort()) 
       checkRefs(src, [ref]);
     }
   }
+}
+
+for (const page of pages.filter((p) => p.noindex)) {
+  if (sitemapLocs.has(cfg.site + page.urlPath)) error('unlisted', 'sitemap.xml', `lists ${page.urlPath}, which is noindex`);
 }
 
 for (const f of fragmentChecks) {

@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "verify": "astro check && astro build && node scripts/verify-dist.mjs"
+    "verify": "astro check && astro build && node scripts/verify-dist.mjs",
+    "resume:pdf": "astro build && node scripts/resume-pdf.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.2",
