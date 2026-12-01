@@ -21,9 +21,11 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Planet theme for the whole page (palette swap, see .planet-* in global.css). */
   planet?: 'mars';
+  /** Keep the page out of search engines (unlisted pages such as the résumé). */
+  noindex?: boolean;
 }
 
-const { lang, title, rawTitle = false, description, ref, ogType = 'website', ogImage, jsonLd, planet } = Astro.props;
+const { lang, title, rawTitle = false, description, ref, ogType = 'website', ogImage, jsonLd, planet, noindex = false } = Astro.props;
 const fullTitle = rawTitle ? title : `${title} · Brskt Space`;
 /** Browser UI colour per planet theme: the theme's --bg (see .planet-* in global.css). */
 const planetThemeColor: Record<NonNullable<Props['planet']>, string> = { mars: '#0D0806' };
@@ -47,6 +49,7 @@ const alternates = [
       ogImage={ogImage}
       jsonLd={jsonLd}
       themeColor={planet ? planetThemeColor[planet] : undefined}
+      noindex={noindex}
     />
   </head>
   <body>

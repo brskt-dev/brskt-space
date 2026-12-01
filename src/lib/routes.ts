@@ -10,6 +10,7 @@ export type RouteView =
   | { view: 'home' }
   | { view: 'about' }
   | { view: 'devPartner' }
+  | { view: 'resume' }
   | { view: 'section'; section: SectionKey }
   | { view: 'publication'; slug: string };
 
@@ -19,6 +20,8 @@ export interface SiteRoute {
   path: string | undefined;
   ref: PageRef;
   route: RouteView;
+  /** Reachable by URL only: left out of the sitemap (the page itself is noindex). */
+  unlisted?: boolean;
 }
 
 const restParam = (...parts: string[]) => {
@@ -44,6 +47,13 @@ export async function getSiteRoutes(): Promise<SiteRoute[]> {
       path: restParam(segments.devPartner[lang]),
       ref: { kind: 'page', page: 'devPartner' },
       route: { view: 'devPartner' },
+    });
+    routes.push({
+      lang,
+      path: restParam(segments.resume[lang]),
+      ref: { kind: 'page', page: 'resume' },
+      route: { view: 'resume' },
+      unlisted: true,
     });
 
     for (const section of sections) {
@@ -78,6 +88,7 @@ export async function getSitemapEntries(): Promise<
   const seen = new Set<string>();
   const out: { urls: Record<Lang, string>; lastmod?: Date }[] = [];
   for (const r of routes) {
+    if (r.unlisted) continue;
     const key = JSON.stringify(r.ref);
     if (seen.has(key)) continue;
     seen.add(key);

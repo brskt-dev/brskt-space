@@ -33,6 +33,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Browser UI colour (address bar on phones); follows a planet theme. */
   themeColor?: string;
+  /** Adds <meta name="robots" content="noindex">. */
+  noindex?: boolean;
 }
 
 const {
@@ -47,6 +49,7 @@ const {
   ogImage: pageOg,
   jsonLd,
   themeColor = '#0B0814',
+  noindex = false,
 } = Astro.props;
 
 const site = Astro.site ?? 'https://brskt.dev';
@@ -64,6 +67,7 @@ const wide = og.width > og.height;
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content="Bruno Anhezini" />
+{noindex && <meta name="robots" content="noindex" />}
 {canonical && <link rel="canonical" href={url} />}
 {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={absoluteUrl(a.href, site)} />)}
 <link rel="icon" href={assetPath('favicon.svg')} type="image/svg+xml" />

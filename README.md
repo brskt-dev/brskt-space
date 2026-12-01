@@ -143,6 +143,24 @@ Sempre mexa nos dois idiomas juntos.
 - **Faixa de ferramentas da home:** lista `stack` em `src/data/profile.ts`.
 - **Currículo** (experiência, competências, formação, idiomas, contatos): `src/data/profile.ts`. Cada texto
   traduzível é um objeto `{ pt: '…', en: '…' }`. Nomes de empresas e tecnologias ficam como estão.
+  Esses dados alimentam a página Sobre e o currículo para baixar (veja a seção abaixo).
+
+## Currículo (página não listada)
+
+O currículo fica em `/pt/curriculo/` e `/en/resume/`. As páginas não aparecem no menu nem no sitemap e
+levam `noindex`, então os buscadores não as indexam. Mesmo assim, qualquer pessoa com o link consegue
+abrir. A folha é pensada pra sistemas de recrutamento (ATS): uma coluna, texto de verdade e seções com nomes
+padrão.
+
+- **Editar:** `src/data/profile.ts`. Experiência, competências, formação, idiomas e contatos são os mesmos
+  da página Sobre. Título, resumo, projetos e a foto (`photo: true/false`) ficam em `profile.resume`.
+- **Layout:** `src/components/views/ResumeView.astro`. As cores da folha estão no bloco `.paper` de
+  `src/styles/global.css`.
+- **Exportar pelo navegador:** abra a página, Imprimir (Ctrl+P ou ⌘P), "Salvar como PDF", papel A4, sem
+  cabeçalhos e rodapés. Só a folha sai no PDF.
+- **Exportar pelo terminal:** `npm run resume:pdf` gera `resume-pdf/Bruno-Anhezini-Curriculo-PT.pdf` e
+  `resume-pdf/Bruno-Anhezini-Resume-EN.pdf`. A pasta não vai pro Git. Precisa do Playwright com Chromium:
+  `npm i --no-save playwright && npx playwright install chromium`.
 - **Textos da interface** (menu, rodapé, rótulos de status e tipo, página 404): objeto `strings` em
   `src/i18n/ui.ts`. Cada chave tem `pt` e `en`.
 - **Foto:** substitua `src/assets/bruno-anhezini.jpg` mantendo o nome. Ela também gera a imagem de
@@ -158,6 +176,7 @@ npm run dev       # servidor local em http://localhost:4321/
 npm run check     # checagem de tipos: acusa texto sem tradução em src/i18n/ui.ts e src/data/profile.ts
 npm run verify    # checagem de tipos + build de produção + verificação (o mesmo que o deploy roda)
 npm run preview   # serve o build da pasta dist/ em http://localhost:4321/
+npm run resume:pdf  # build + PDFs do currículo em resume-pdf/ (precisa do Playwright)
 ```
 
 `npm run verify` falha (e lista o que corrigir) se encontrar link quebrado, URL fora do prefixo do
@@ -221,6 +240,7 @@ Os caminhos abaixo vêm depois de `https://brskt.dev`.
 | Dev parceiro (landing do serviço) | `/pt/servicos/dev-parceiro/` | `/en/services/dev-partner/` |
 | Artigos (lista) | `/pt/artigos/` | `/en/articles/` |
 | Artigo | `/pt/artigos/<slug>/` | `/en/articles/<slug>/` |
+| Currículo (não listado, `noindex`, fora do sitemap) | `/pt/curriculo/` | `/en/resume/` |
 | Página não encontrada | `/404.html` (bilíngue) | (mesma) |
 | Sitemap e robots | `/sitemap.xml`, `/robots.txt` | (mesmos) |
 

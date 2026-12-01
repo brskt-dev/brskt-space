@@ -17,3 +17,6 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Résumé PDFs exported by `npm run resume:pdf`
+resume-pdf/

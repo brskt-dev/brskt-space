@@ -10,6 +10,7 @@ README.md (Portuguese) is the owner's manual; keep it accurate when structure or
 - Frontmatter strings (title/summary/headline/tagline/availability/story) are not smart-quoted: type ’ directly instead of '.
 - `src/i18n/ui.ts`: UI strings, route segments, URL helpers. `src/lib/url.ts`: base-aware URL building.
 - Routing: every /pt and /en page comes from `src/pages/[lang]/[...path].astro`, which takes its paths from `getSiteRoutes()` in `src/lib/routes.ts`. The same table feeds `sitemap.xml`. Page bodies live in `src/components/views/*View.astro`. To add a page: add a `PageKey` + `segments` entry in `src/i18n/ui.ts`, a `RouteView` variant + `routes.push` in `getSiteRoutes()`, a view component, and a branch in `[...path].astro`. The nav item in `SiteHeader.astro` is optional. Never create files under `src/pages/pt/` or `src/pages/en/`: they build and pass `npm run verify`, but they are missing from sitemap.xml and the nav.
+- Résumé: unlisted pages `/pt/curriculo/`, `/en/resume/` (`ResumeView.astro`, route flagged `unlisted` in `getSiteRoutes()`: no nav link, left out of sitemap.xml, `noindex` via BaseLayout's `noindex` prop; `verify-dist.mjs` checks both). Facts come from `src/data/profile.ts` (shared with About; résumé-only headline/summary/projects/photo in `profile.resume`). Built for ATS: one column, real text, standard section names, plain URLs; keep it that way (no icons, tables or columns carrying content). It's the one light surface (`.paper` theme in global.css); print rules export only the sheet. `npm run resume:pdf` writes `resume-pdf/*.pdf` (gitignored, needs Playwright). Keep it at 2 A4 pages when editing.
 - `src/lib/publications.ts`: build-time integrity check (throws = build fails). `src/content.config.ts`: zod schemas (dates must be `YYYY-MM-DD`).
 - `templates/publication/{pt,en}.md`: templates for new publications (outside `src/`, never built).
 - `demos/<name>/`: demo code for articles (e.g. `demos/agent-ready-api`, .NET 10), outside the site build; each has its own README and tests (`dotnet test`). Synthetic data only.
@@ -19,7 +20,7 @@ README.md (Portuguese) is the owner's manual; keep it accurate when structure or
 - `scripts/verify-dist.mjs`: post-build checks on `dist/` (links, base path, head tags, hreflang, placeholder text).
 
 ## Commands
-- `npm ci`, `npm run dev` (http://localhost:4321/), `npm run build`.
+- `npm ci`, `npm run dev` (http://localhost:4321/), `npm run build`, `npm run resume:pdf`.
 - `npm run verify` = astro check (types: catches a missing pt/en in `src/i18n/ui.ts` and `src/data/profile.ts`) + build + `scripts/verify-dist.mjs`. Run it before declaring any change done; CI runs the same.
 - Never `git push` or change remotes/config unless the owner asks.
 
@@ -33,7 +34,7 @@ README.md (Portuguese) is the owner's manual; keep it accurate when structure or
 - **No invented facts.** Only facts the owner provided (CV, profile.ts, existing copy). No invented metrics,
   results, clients, stack, testimonials or links; no placeholder links. No seniority labels, emoji, hype,
   or cliches ("apaixonado por tecnologia", "soluções inovadoras", "entregar valor"). First person, short
-  sentences. Phone/WhatsApp only on the About page and the Dev parceiro pages (landing + its Projects entry, via `WhatsAppLink.astro`, which counts each CTA as a `whatsapp-<place>-<lang>` GoatCounter event), never in the footer; `verify-dist.mjs` enforces the list. Conta Comigo: content comes from the owner's
+  sentences. Phone/WhatsApp only on the About page, the Dev parceiro pages and the unlisted résumé (phone as plain text, no link) (landing + its Projects entry, via `WhatsAppLink.astro`, which counts each CTA as a `whatsapp-<place>-<lang>` GoatCounter event), never in the footer; `verify-dist.mjs` enforces the list. Conta Comigo: content comes from the owner's
   demo overview and the demo's own landing page; screenshots in its `media/` folder are the product's official
   ones (fictional data).
 - **Base path.** The site lives at the root of https://brskt.dev (`base: '/'`), but keep URLs base-aware so a

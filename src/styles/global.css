@@ -89,6 +89,19 @@
   --glow: 0 0 0 1px var(--border-hi), 0 18px 50px -18px color-mix(in srgb, var(--brand-hi) 60%, transparent);
 }
 
+/* Paper theme: the résumé sheet (ResumeView), the one light surface on the site, because it is
+   printed and exported to PDF. Contrast on #fff noted per token. */
+.paper {
+  --bg: #fff;
+  --surface: #fff;
+  --border: #d9d4e4; /* decorative rules */
+  --text: #17141f; /* 18:1 */
+  --muted: #4a4458; /* 9.3:1 */
+  --accent: #4900c7; /* headings, links: 10:1 (the brand purple reads fine on white) */
+  --hl: #4900c7;
+  color-scheme: light;
+}
+
 @media (min-width: 48rem) {
   :root {
     --fs-body: 1.125rem;

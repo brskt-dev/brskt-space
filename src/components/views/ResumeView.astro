@@ -1,0 +1,362 @@
+---
+/**
+ * Résumé (unlisted: /pt/curriculo/, /en/resume/). No nav link, not in the sitemap, noindex.
+ *
+ * One A4 "paper" sheet built for ATS parsers: a single column, real text (no icons or
+ * tables carrying content), standard section names, plain URLs. Print or "Save as PDF"
+ * exports only the sheet (print rules at the bottom); `npm run resume:pdf` does the same
+ * headless into resume-pdf/.
+ *
+ * Facts: src/data/profile.ts. Experience, skills, education, languages and contact are
+ * shared with the About page; headline, summary and projects live in `profile.resume`.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ExternalLink from '../ExternalLink.astro';
+import photo from '../../assets/bruno-anhezini.jpg';
+import { formatMonth, l10n, profile } from '../../data/profile';
+import { t, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = profile.contact;
+const r = profile.resume;
+
+/** "https://www.linkedin.com/in/brskt-dev/" → "linkedin.com/in/brskt-dev" */
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const period = (start: string, end: string | null) =>
+  `${formatMonth(lang, start)} – ${end ? formatMonth(lang, end) : t(lang, 'resume.present')}`;
+const list = (items: Array<string | { pt: string; en: string }>) => items.map((x) => l10n(x, lang)).join(', ');
+const title = `${profile.name} · ${t(lang, 'resume.title')}`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  rawTitle
+  description={t(lang, 'resume.description')}
+  ref={{ kind: 'page', page: 'resume' }}
+  ogType="profile"
+  noindex
+>
+  <div class="wrap resume-page">
+    <p class="rd-toolbar">
+      <span>{t(lang, 'resume.unlisted')}</span>
+      <span>{t(lang, 'resume.export')}</span>
+    </p>
+
+    <article class="paper resume-doc">
+      <header class="rd-head">
+        {
+          r.photo && (
+            <Image src={photo} alt="" width={160} height={160} class="rd-photo" loading="eager" />
+          )
+        }
+        <div>
+          <h1>{profile.name}</h1>
+          <p class="rd-headline">{r.headline[lang]}</p>
+        </div>
+      </header>
+
+      <p class="rd-contact">
+        <span>{c.phoneDisplay}</span><span class="sep" aria-hidden="true"> | </span>
+        <a href={`mailto:${c.email}`}>{c.email}</a><span class="sep" aria-hidden="true"> | </span>
+        <span>{profile.location[lang]}</span>
+        <br />
+        <ExternalLink href={c.linkedin} lang={lang}>{bare(c.linkedin)}</ExternalLink><span class="sep" aria-hidden="true"> | </span>
+        <ExternalLink href={c.github} lang={lang}>{bare(c.github)}</ExternalLink><span class="sep" aria-hidden="true"> | </span>
+        <ExternalLink href={r.website} lang={lang}>{bare(r.website)}</ExternalLink>
+      </p>
+
+      <section aria-labelledby="rd-summary">
+        <h2 id="rd-summary">{t(lang, 'resume.summary')}</h2>
+        <p>{r.summary[lang]}</p>
+      </section>
+
+      <section aria-labelledby="rd-experience">
+        <h2 id="rd-experience">{t(lang, 'resume.experience')}</h2>
+        {
+          profile.experience.map((job) => (
+            <div class="rd-item">
+              <div class="rd-line">
+                <h3>{job.role[lang]}</h3>
+                <p class="rd-when">{period(job.start, job.end)}</p>
+              </div>
+              <p class="rd-org">
+                <strong>{job.company}</strong> · {job.location[lang]} · {job.mode[lang]}
+              </p>
+              <ul>
+                {job.highlights.map((h) => (
+                  <li>{h[lang]}</li>
+                ))}
+              </ul>
+              <p class="rd-tech">
+                <strong>{t(lang, 'resume.tech')}:</strong> {list(job.tech)}.
+              </p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="rd-projects">
+        <h2 id="rd-projects">{t(lang, 'resume.projects')}</h2>
+        {
+          r.projects.map((p) => (
+            <div class="rd-item">
+              <div class="rd-line">
+                <h3>{p.name}</h3>
+                <p class="rd-when">{p.status[lang]}</p>
+              </div>
+              <p class="rd-org">
+                <strong>{p.kind[lang]}</strong> · <ExternalLink href={p.url} lang={lang}>{bare(p.url)}</ExternalLink>
+              </p>
+              <p>{p.description[lang]}</p>
+              {p.highlights.length > 0 && (
+                <ul>
+                  {p.highlights.map((h) => (
+                    <li>{h[lang]}</li>
+                  ))}
+                </ul>
+              )}
+              <p class="rd-tech">
+                <strong>{t(lang, 'resume.tech')}:</strong> {list(p.tech)}.
+              </p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="rd-skills">
+        <h2 id="rd-skills">{t(lang, 'resume.skills')}</h2>
+        <ul class="rd-skills">
+          {
+            profile.skills.map((g) => (
+              <li>
+                <strong>{g.name[lang]}:</strong> {g.items[lang]}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="rd-education">
+        <h2 id="rd-education">{t(lang, 'resume.education')}</h2>
+        {
+          profile.education.map((ed) => (
+            <div class="rd-item">
+              <h3>{ed.degree[lang]}</h3>
+              <p class="rd-org">
+                <strong>{ed.institution}</strong> · {ed.completed[lang]} · {ed.location[lang]}
+              </p>
+              <p>{ed.note[lang]}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="rd-languages">
+        <h2 id="rd-languages">{t(lang, 'resume.languages')}</h2>
+        <p>
+          {
+            profile.languages.map((l, i) => (
+              <>
+                {i > 0 && <span class="sep" aria-hidden="true"> | </span>}
+                <span>
+                  {l.name[lang]} ({l.level[lang]})
+                </span>
+              </>
+            ))
+          }
+        </p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .resume-page {
+    padding-block: 1.5rem 4rem;
+  }
+
+  .rd-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    max-width: 210mm;
+    margin: 0 auto 1rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  /* The sheet: A4 width on screen, same type sizes as the printed page. */
+  .resume-doc {
+    max-width: 210mm;
+    margin-inline: auto;
+    padding: 12mm 13mm;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: var(--radius, 12px);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  @media (max-width: 40rem) {
+    .resume-doc {
+      padding: 1.25rem 1rem;
+    }
+  }
+
+  .resume-doc :where(p, ul, h1, h2, h3) {
+    margin: 0;
+  }
+  .resume-doc a {
+    color: var(--accent);
+    text-underline-offset: 2px;
+  }
+
+  .rd-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .rd-photo {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .rd-head h1 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .rd-headline {
+    margin-top: 2px !important;
+    color: var(--accent);
+    font-weight: 650;
+    font-size: 14px;
+  }
+  .rd-contact {
+    margin-top: 10px !important;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .sep {
+    color: var(--muted);
+  }
+
+  .resume-doc section {
+    margin-top: 14px;
+  }
+  .resume-doc h2 {
+    padding-bottom: 3px;
+    margin-bottom: 7px !important;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    break-after: avoid;
+  }
+  .rd-item + .rd-item {
+    margin-top: 10px;
+  }
+  .rd-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 12px;
+    break-after: avoid;
+  }
+  .resume-doc h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    break-after: avoid;
+  }
+  .rd-when {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .rd-org {
+    color: var(--muted);
+    margin-bottom: 3px !important;
+    break-after: avoid;
+  }
+  .rd-org strong {
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .resume-doc ul {
+    padding-left: 1.15em;
+  }
+  .resume-doc li {
+    margin-top: 2px;
+    break-inside: avoid;
+  }
+  .rd-tech {
+    margin-top: 4px !important;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .rd-tech strong,
+  .rd-skills strong {
+    color: var(--text);
+  }
+  .rd-skills {
+    list-style: none;
+    padding-left: 0 !important;
+  }
+</style>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 12mm 13mm;
+  }
+
+  /* Print / Save as PDF: only the sheet, white, no site chrome. Text-only output: the
+     new-tab icon and its screen-reader hint stay out of the PDF, so ATS parsers don't read them. */
+  @media print {
+    /* The site is color-scheme: dark, which paints a transparent page dark: switch it to light. */
+    html:has(.resume-doc),
+    html:has(.resume-doc) body {
+      color-scheme: light;
+      background: none !important;
+    }
+    body:has(.resume-doc) > :not(main),
+    .rd-toolbar {
+      display: none !important;
+    }
+    .resume-page {
+      padding: 0 !important;
+      max-width: none !important;
+    }
+    .resume-doc {
+      max-width: none !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .resume-doc .ext-icon,
+    .resume-doc .sr-only {
+      display: none !important;
+    }
+    .resume-doc a {
+      text-decoration: none;
+    }
+  }
+</style>
