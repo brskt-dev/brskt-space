@@ -63,8 +63,8 @@
 }
 
 /*
- * Planet themes: a class that swaps the palette tokens for one product (set on <html> by
- * BaseLayout's `planet` prop, or on a single element such as a card). Mars = Dev parceiro.
+ * Planet themes: a class that swaps the palette tokens inside one element. Mars is used by the
+ * diagrams of the "software-raiz-vs-vibe-coding" article.
  * Contrast vs --bg in comments; --brand / --brand-hi stay decorative, and the primary button
  * keeps white text on the darker rust gradient (5.2:1 at its lightest stop).
  */
