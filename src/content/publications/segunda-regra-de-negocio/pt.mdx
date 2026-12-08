@@ -1,0 +1,76 @@
+---
+type: article
+title: "Seu agente entregou a feature. E criou uma segunda regra de negócio."
+summary: "A renovação com desconto passa nos testes, mas agora a API e o worker decidem a elegibilidade de jeitos diferentes. Como eu investigo onde uma regra de negócio mora, preparo a tarefa pro agente e valido que a decisão continua sendo uma só."
+date: 2026-12-08
+cover: ./media/cover-pt.webp
+thumbnail: ./media/thumb-pt.webp
+tags: ["Agentes de IA", "Arquitetura", "Regras de negócio", ".NET", "Code review"]
+draft: false
+---
+
+import { publicationUrl } from '../../../i18n/ui';
+
+Um cenário hipotético. Num sistema de assinaturas, um agente recebe uma tarefa pequena: aplicar o desconto de fidelidade também na renovação automática. Ele encontra uma consulta parecida, adapta no worker e escreve os testes. Tudo passa, e o sistema agora tem duas respostas pra mesma pergunta.
+
+Copiar uma regra é um erro antigo, que times cometem sem IA nenhuma. Eu uso Claude Code e Codex todo dia pra implementar de verdade, e o agente acelera a entrega e a cópia junto.
+
+## A regra e onde ela diverge
+
+A regra: o cliente é elegível ao desconto se não tiver fatura vencida há mais de 30 dias, e uma fatura em acordo de pagamento ativo não conta. Ela vale igual na contratação e na renovação, porque a pergunta é a mesma: esse cliente está em dia? O percentual do desconto pode variar entre os fluxos. A elegibilidade, não.
+
+Na contratação, a API decide isso no checkout, com um método do repositório que exclui as faturas em acordo. A renovação roda num worker da mesma solução e do mesmo banco. Procurando por fatura vencida, o agente acha uma consulta quase idêntica no relatório de inadimplência e adapta:
+
+```csharp
+// Repositório da API (contratação)
+f.Status == StatusFatura.Vencida
+    && f.Vencimento < hoje.AddDays(-30)
+    && !f.EmAcordoAtivo
+
+// Worker de renovação (adaptado do relatório)
+f.Status == StatusFatura.Vencida
+    && f.Vencimento < hoje.AddDays(-30)
+```
+
+O relatório não está errado: ele lista quem tem fatura atrasada, e uma fatura renegociada continua atrasada. A elegibilidade responde outra coisa. Um cliente com uma fatura de 45 dias em acordo ativo contrata com desconto e, na renovação, perde o desconto sem ter mudado nada.
+
+Os testes do agente saíram da própria implementação dele: em dia, elegível; vencida há 45 dias, não elegível. O caso do acordo não aparece porque ele não sabia da exceção, e nenhum teste compara os dois caminhos.
+
+## Antes de delegar
+
+Antes de escrever a tarefa, eu rastreio o fluxo: por onde a contratação entra, onde o checkout decide o desconto, o que fica gravado na assinatura e o que o worker lê depois. O nome de uma classe mostra onde algo aparece. Eu quero saber onde a decisão é tomada. A assinatura grava o desconto aplicado, mas a renovação não pode reaproveitar esse valor: o cliente pode ter atrasado uma fatura depois. A decisão precisa ser refeita, com o mesmo critério.
+
+O agente ajuda aqui com um mapeamento só de leitura das decisões e consultas envolvidas, que eu confiro no código antes de seguir.
+
+Nem toda repetição é problema. O formulário em Angular valida o CPF pra ajudar quem digita, e a API valida de novo porque é ela quem garante a operação. Percentuais diferentes por fluxo são políticas distintas e podem ficar separados. O que não pode ter duas versões é uma decisão que precisa dar a mesma resposta nos dois lugares, porque um dia ela muda em um e fica igual no outro.
+
+## Onde a regra deve morar
+
+API e worker são do mesmo contexto, publicados juntos e com o mesmo banco. Então a política de elegibilidade vai pro projeto de domínio de assinaturas, com a consulta das faturas que bloqueiam o desconto, e os dois fluxos passam a usá-la.
+
+Se fossem serviços independentes, eu não faria isso. Uma biblioteca compartilhada amarra versões, e um serviço desatualizado recria a divergência. Uma chamada síncrona deixa a renovação dependente da disponibilidade e da latência da API. Aí eu deixaria a decisão com o serviço dono das faturas e propagaria o resultado por evento. Este cenário não precisa disso.
+
+## A tarefa que eu entrego
+
+```text
+Objetivo: aplicar o desconto de fidelidade na renovação automática,
+com o mesmo critério de elegibilidade da contratação.
+Regra atual: CheckoutService, via FaturaRepository.ExisteAtrasoBloqueanteAsync.
+Confirme no código. Se achar outro ponto que decide isso, pare e me mostre.
+Preservar: a contratação como está, inclusive fatura em acordo ativo.
+Limites: política em Assinaturas.Domain, usada nos dois fluxos. Sem mexer
+no relatório de inadimplência, no schema ou nos contratos de mensagem.
+Validação: os casos combinados, nos dois fluxos, e as dependências novas.
+```
+
+Não tem frase especial ali. Tem o que o agente não teria como adivinhar e que eu só sei porque investiguei. Um CLAUDE.md ajuda com padrões, mas não avisa que esta tarefa vai duplicar uma decisão.
+
+## Como eu valido
+
+Os casos saem da regra, e não do código novo. Sem fatura vencida: elegível. Vencida há exatamente 30 dias: elegível, porque a regra diz mais de 30. Vencida há 45 dias: não elegível. Vencida há 45 dias em acordo ativo: elegível. Rodo os mesmos casos na contratação e na renovação, e o do acordo é o primeiro que eu olho.
+
+No diff, olho pra onde as dependências foram. O worker passou a referenciar o projeto da API? A política nova depende de infraestrutura? Surgiu uma classe de utilidades guardando a regra? Outro agente revisando pode achar algo que passou, mas também não sabe a regra se ninguém contou. O resto do que eu confiro está <a href={publicationUrl('pt', 'article', 'revisar-pr-da-ia-antes-de-producao')}>no artigo sobre revisar o PR que a IA abriu</a>.
+
+O agente entregou o pedido. O que evita a segunda regra é descobrir antes onde a decisão mora e conferir depois se ela continuou sendo uma só.
+
+E no seu sistema, qual regra você desconfia que já existe em dois lugares? Conta aqui nos comentários.
