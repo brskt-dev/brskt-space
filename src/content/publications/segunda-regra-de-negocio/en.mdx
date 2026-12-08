@@ -1,0 +1,76 @@
+---
+type: article
+title: "Your agent shipped the feature. And created a second business rule."
+summary: "The discounted renewal passes its tests, but now the API and the worker decide eligibility in different ways. How I find where a business rule lives, prepare the task for the agent and check that the decision is still a single one."
+date: 2026-12-08
+cover: ./media/cover-en.webp
+thumbnail: ./media/thumb-en.webp
+tags: ["AI agents", "Architecture", "Business rules", ".NET", "Code review"]
+draft: false
+---
+
+import { publicationUrl } from '../../../i18n/ui';
+
+A hypothetical scenario. In a subscription system, an agent gets a small task: apply the loyalty discount to automatic renewals too. It finds a similar query, adapts it in the worker and writes the tests. Everything passes, and the system now has two answers to the same question.
+
+Copying a rule is an old mistake that teams make with no AI involved. I use Claude Code and Codex every day for real implementation work, and the agent speeds up delivery and the copying alike.
+
+## The rule and where it diverges
+
+The rule: a customer is eligible for the discount if they have no invoice more than 30 days overdue, and an invoice on an active payment plan doesn’t count. It’s the same at signup and at renewal, because the question is the same: is this customer in good standing? The discount percentage can differ between the flows. Eligibility can’t.
+
+At signup, the API decides this in checkout, through a repository method that excludes invoices on a payment plan. Renewals run in a worker in the same solution and database. Searching for overdue invoices, the agent finds an almost identical query in the delinquency report and adapts it:
+
+```csharp
+// API repository (signup)
+i.Status == InvoiceStatus.Overdue
+    && i.DueDate < today.AddDays(-30)
+    && !i.OnActivePaymentPlan
+
+// Renewal worker (adapted from the report)
+i.Status == InvoiceStatus.Overdue
+    && i.DueDate < today.AddDays(-30)
+```
+
+The report isn’t wrong: it lists who has late invoices, and a renegotiated invoice is still late. Eligibility answers something else. A customer with a 45-day-old invoice on an active payment plan signs up with the discount and loses it at renewal with nothing having changed.
+
+The agent’s tests came from its own implementation: paid up, eligible; 45 days overdue, not eligible. The payment plan case is missing because the agent didn’t know about it, and no test compares the two paths.
+
+## Before delegating
+
+Before writing the task, I trace the flow: where signup comes in, where checkout decides the discount, what gets stored on the subscription and what the worker reads later. A class name shows where something appears. I want to know where the decision is made. The subscription stores the discount it got, but the renewal can’t reuse that value: the customer may have fallen behind since. The decision has to be made again, with the same criteria.
+
+The agent helps here with a read-only map of the decisions and queries involved, which I check in the code before moving on.
+
+Not every repetition is a problem. The Angular form validates the tax ID to help whoever is typing, and the API validates it again because it guarantees the operation. Different percentages per flow are separate policies and can live apart. What can’t have two versions is a decision that has to give the same answer in both places, because one day it changes in one and stays the same in the other.
+
+## Where the rule should live
+
+The API and the worker belong to the same context, ship together and share the database. So the eligibility policy moves into the subscriptions domain project, with the query for the invoices that block the discount, and both flows use it.
+
+If they were independent services, I wouldn’t do that. A shared library ties versions together, and an outdated service brings the divergence back. A synchronous call makes renewals depend on the API’s availability and latency. There, I’d leave the decision with the service that owns invoices and propagate the result through an event. This scenario doesn’t need that.
+
+## The task I hand over
+
+```text
+Goal: apply the loyalty discount to automatic renewals,
+with the same eligibility criteria as signup.
+Current rule: CheckoutService, via InvoiceRepository.HasBlockingOverdueAsync.
+Confirm it in the code. If something else decides this, stop and show me.
+Preserve: signup as it is, including invoices on an active payment plan.
+Limits: policy in Subscriptions.Domain, used by both flows. Don't touch
+the delinquency report, the schema or the message contracts.
+Validation: the agreed cases, through both flows, and any new dependencies.
+```
+
+There’s no special phrasing in it. It has what the agent couldn’t guess and what I only know because I looked first. A CLAUDE.md helps with conventions, but it doesn’t warn that this task is about to duplicate a decision.
+
+## How I validate
+
+The cases come from the rule, not from the new code. No overdue invoice: eligible. Exactly 30 days overdue: eligible, because the rule says more than 30. 45 days overdue: not eligible. 45 days overdue on an active payment plan: eligible. I run them through signup and renewal, and the payment plan case is the first I look at.
+
+In the diff, I look at where the dependencies went. Did the worker start referencing the API project? Does the new policy depend on infrastructure? Did a utility class show up holding the rule? Another agent reviewing may catch something, but it doesn’t know the rule either unless someone told it. The rest of what I check is <a href={publicationUrl('en', 'article', 'revisar-pr-da-ia-antes-de-producao')}>in the article on reviewing the PR the AI opened</a>.
+
+The agent delivered what was asked. What prevents the second rule is finding out first where the decision lives and checking afterwards that it’s still a single one.
+
+And in your system, which rule do you suspect already exists in two places? Tell me in the comments.
