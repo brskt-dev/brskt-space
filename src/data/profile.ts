@@ -223,6 +223,13 @@ export const profile = {
       },
     },
     {
+      name: { pt: 'System Design', en: 'System design' },
+      items: {
+        pt: 'Arquitetura de microsserviços, arquitetura orientada a eventos, mensageria assíncrona, CDC, cache distribuído, consistência entre serviços, idempotência e retentativas.',
+        en: 'Microservices architecture, event-driven architecture, asynchronous messaging, CDC, distributed caching, consistency across services, idempotency and retries.',
+      },
+    },
+    {
       name: { pt: 'Dados e mensageria', en: 'Data and messaging' },
       items: {
         pt: 'SQL Server, modelagem relacional, Redis, Kafka, CDC e Debezium.',
@@ -241,6 +248,13 @@ export const profile = {
       items: {
         pt: 'Docker, Docker Swarm, Traefik, Portainer, GitHub Actions, CI/CD, Linux, Cloudflare e gestão de ambientes.',
         en: 'Docker, Docker Swarm, Traefik, Portainer, GitHub Actions, CI/CD, Linux, Cloudflare and environment management.',
+      },
+    },
+    {
+      name: { pt: 'Cloud (AWS)', en: 'Cloud (AWS)' },
+      items: {
+        pt: 'EC2, S3, SQS e SNS.',
+        en: 'EC2, S3, SQS and SNS.',
       },
     },
     {
@@ -284,7 +298,7 @@ export const profile = {
 
   languages: [
     { name: { pt: 'Português', en: 'Portuguese' }, level: { pt: 'nativo', en: 'native' } },
-    { name: { pt: 'Inglês', en: 'English' }, level: { pt: 'intermediário', en: 'intermediate' } },
+    { name: { pt: 'Inglês', en: 'English' }, level: { pt: 'avançado', en: 'advanced' } },
     { name: { pt: 'Espanhol', en: 'Spanish' }, level: { pt: 'básico', en: 'basic' } },
   ] satisfies SpokenLanguage[],
 
@@ -294,12 +308,12 @@ export const profile = {
    */
   resume: {
     headline: {
-      pt: 'Desenvolvedor Full Stack .NET | C# | Angular | SQL Server | Docker | CI/CD',
-      en: 'Full-Stack .NET Developer | C# | Angular | SQL Server | Docker | CI/CD',
+      pt: 'Desenvolvedor Full Stack .NET | C# | Angular | SQL Server | AWS | Docker | CI/CD',
+      en: 'Full-Stack .NET Developer | C# | Angular | SQL Server | AWS | Docker | CI/CD',
     } satisfies L10n,
     summary: {
-      pt: 'Desenvolvedor Full Stack com experiência no desenvolvimento e sustentação de produtos SaaS em produção, atuando com C#/.NET, Angular, SQL Server e APIs REST. Possuo experiência prática com Docker, CI/CD, Kafka, Redis e ambientes distribuídos. Combino desenvolvimento de software, conhecimento de infraestrutura e visão de produto para construir sistemas estáveis, escaláveis e fáceis de evoluir.',
-      en: 'Full-stack software developer with experience building and maintaining production SaaS products using C#/.NET, Angular, SQL Server and REST APIs. Hands-on experience with Docker, CI/CD, Kafka, Redis and distributed environments. Combines software development, infrastructure knowledge and product context to build stable, scalable systems that are easier to maintain and evolve.',
+      pt: 'Desenvolvedor Full Stack com experiência no desenvolvimento e sustentação de produtos SaaS em produção, atuando com C#/.NET, Angular, SQL Server e APIs REST. Possuo experiência prática com AWS, Docker, CI/CD, Kafka, Redis e ambientes distribuídos, participando das decisões de arquitetura e design de sistemas. Combino desenvolvimento de software, conhecimento de infraestrutura e visão de produto para construir sistemas estáveis, escaláveis e fáceis de evoluir.',
+      en: 'Full-stack software developer with experience building and maintaining production SaaS products using C#/.NET, Angular, SQL Server and REST APIs. Hands-on experience with AWS, Docker, CI/CD, Kafka, Redis and distributed environments, taking part in architecture and system design decisions. Combines software development, infrastructure knowledge and product context to build stable, scalable systems that are easier to maintain and evolve.',
     } satisfies L10n,
     /** Photo in the header. ATS ignores it; turn off for markets that prefer no photo (e.g. the US). */
     photo: true,
