@@ -253,8 +253,8 @@ export const profile = {
     {
       name: { pt: 'Cloud (AWS)', en: 'Cloud (AWS)' },
       items: {
-        pt: 'Computação, bancos de dados, armazenamento, mensageria, rede, segurança e monitoramento na AWS.',
-        en: 'Compute, databases, storage, messaging, networking, security and monitoring on AWS.',
+        pt: 'EC2, S3, SQS e SNS.',
+        en: 'EC2, S3, SQS and SNS.',
       },
     },
     {
